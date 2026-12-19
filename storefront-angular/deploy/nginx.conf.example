@@ -1,0 +1,88 @@
+# Example nginx site for the MMS Electronics storefront + Go API on one domain.
+# mms.example is a placeholder. Replace it and the certificate paths after acquiring an MMS domain, then run nginx -t.
+#
+# - Forces http -> https (301) and the www host.
+# - Serves the prerendered pages (/, /services, /products/<id>) as files, and the browser-rendered
+#   shell index.csr.html for every other route (/cart, /account, /admin, new products).
+# - Proxies /api/ and /healthz to the Go API on 127.0.0.1:8080.
+#   With this layout set <meta name="mms-api-base-url" content="/"> in src/index.html and
+#   CORS_ALLOWED_ORIGINS=https://www.mms.example on the API.
+# - Adds the security headers and noindex rules from public/_headers.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name mms.example www.mms.example;
+    return 301 https://www.mms.example$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name mms.example;
+    ssl_certificate     /etc/letsencrypt/live/mms.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mms.example/privkey.pem;
+    return 301 https://www.mms.example$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.mms.example;
+
+    ssl_certificate     /etc/letsencrypt/live/mms.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mms.example/privkey.pem;
+
+    root /var/www/mms/storefront-angular/dist/storefront-angular/browser;
+    index index.html;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    # Enable HSTS only after the whole site (and every subdomain) works over HTTPS:
+    # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    location = /llms.txt {
+        default_type text/markdown;
+        charset utf-8;
+    }
+
+    location ~ ^/(cart|admin|account)(/|$) {
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        try_files $uri /index.csr.html;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        client_max_body_size 1m;
+    }
+
+    location = /healthz {
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    # Hashed build files can be cached for a long time; the HTML pages must not be.
+    location ~* \.(?:js|css|woff2?|png|jpe?g|svg|ico)$ {
+        expires 30d;
+        try_files $uri =404;
+    }
+
+    # nginx drops server-level add_header lines inside a location that has its own add_header,
+    # so the security headers are repeated here.
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+        try_files $uri $uri/index.html /index.csr.html;
+    }
+}

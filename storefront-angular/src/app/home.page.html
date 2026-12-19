@@ -1,0 +1,170 @@
+<main class="home-main">
+  <section class="service-priority-lead" aria-label="Priority MMS services">
+    <p class="eyebrow">MMS Service Hub</p>
+    <h1>Book repairs, setup and support before you shop.</h1>
+    <p>
+      Get laptop diagnosis, printer installation, custom PC assembly, camera setup and power
+      protection help from the same place you buy electronics.
+    </p>
+    <a class="button primary" routerLink="/services">Explore services</a>
+  </section>
+
+  <section class="shop-controls" aria-label="Shop controls">
+    <details class="control-dropdown">
+      <summary>Categories</summary>
+      <div class="control-panel">
+        <button class="clear-button" type="button" (click)="store.clearCategories()">All</button>
+        @for (category of store.categories(); track category.id) {
+          <label class="dropdown-check compact-check">
+            <input
+              type="checkbox"
+              [checked]="store.isCategorySelected(category.id)"
+              (change)="store.toggleCategory(category.id)"
+            />
+            <span>{{ category.label }}</span>
+          </label>
+        }
+      </div>
+    </details>
+
+    <details class="control-dropdown">
+      <summary>Filter</summary>
+      <div class="control-panel">
+        <label>
+          Price
+          <select [ngModel]="store.budget()" (ngModelChange)="store.budget.set($event)">
+            <option value="all">All budgets</option>
+            <option value="under50000">Under ₹50,000</option>
+            <option value="50000to100000">₹50,000 to ₹1,00,000</option>
+            <option value="above100000">Above ₹1,00,000</option>
+          </select>
+        </label>
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            [ngModel]="store.serviceOnly()"
+            (ngModelChange)="store.serviceOnly.set($event)"
+          />
+          Service available
+        </label>
+      </div>
+    </details>
+
+    <a class="service-shortcut" href="/services">Services</a>
+  </section>
+
+  <section id="products" class="product-section">
+    <div class="catalog-toolbar">
+      <h1>
+        @if (store.searchTerm(); as query) {
+          Results for “{{ query }}”
+        } @else {
+          {{ store.resultTitle() }}
+        }
+      </h1>
+      <span class="result-count">
+        {{ store.filteredProducts().length }}
+        {{ store.filteredProducts().length === 1 ? 'item' : 'items' }}
+      </span>
+    </div>
+    @if (store.searchTerm()) {
+      <button class="clear-product-search" type="button" (click)="store.searchTerm.set('')">
+        Clear search
+      </button>
+    }
+    @if (store.cartSyncError(); as message) {
+      <p class="form-message error" role="status">{{ message }}</p>
+    }
+
+    <div class="product-grid" aria-live="polite">
+      @for (product of store.filteredProducts(); track product.id) {
+        <article class="product-card">
+          <a
+            class="product-media"
+            [routerLink]="['/products', product.id]"
+            [attr.data-icon]="product.icon"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <span class="badge">{{ product.badge }}</span>
+            @let imageUrl = product.imageUrl;
+            @if (imageUrl && failedImageUrls().get(product.id) !== imageUrl) {
+              <img
+                class="product-photo"
+                [src]="imageUrl"
+                alt=""
+                loading="lazy"
+                (error)="showImageFallback(product.id, imageUrl)"
+              />
+            } @else {
+              <span class="product-symbol"></span>
+            }
+          </a>
+          <div class="product-body">
+            <span class="product-meta">{{ product.useCase }}</span>
+            <h2>
+              <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
+            </h2>
+            <p>{{ product.description }}</p>
+            <ul class="spec-list">
+              @for (spec of (product.catalog ? product.specs.slice(0, 4) : product.specs); track spec) {
+                <li>{{ spec }}</li>
+              }
+            </ul>
+            <span class="service-chip">{{ product.services[0] }}</span>
+            <div class="product-foot">
+              <div class="product-offer">
+                <span class="price">{{ product.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+                <span class="product-availability" [class.out-of-stock]="product.stock <= 0">
+                  {{ product.stock > 0 ? product.stock + ' in stock' : 'Out of stock' }}
+                </span>
+              </div>
+              <mms-product-cart-control [product]="product" />
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <!-- Prerendering with the API down: say nothing rather than "No products match". -->
+        @if (store.apiAvailable() || store.isBrowser) {
+          <div class="empty-state">
+            <h2>No products match</h2>
+            <p>Change category, filter, or search.</p>
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="customer-service-footer" aria-label="Customer services available">
+    <h2>Customer Services Available</h2>
+    <div class="footer-service-grid">
+      <article>
+        <h3>Support</h3>
+        <a href="mailto:company@example.com?subject=Customer%20Complaint"
+          >Customer Complaint Service</a
+        >
+        <a href="mailto:company@example.com?subject=Customer%20Query">Customer Queries</a>
+        <a href="mailto:company@example.com?subject=Product%20Support">Product Support</a>
+      </article>
+      <article>
+        <h3>Company</h3>
+        <a href="#">Company Details</a>
+        <a href="#">Company Blog</a>
+        <a href="#">Service Updates</a>
+      </article>
+      <article>
+        <h3>Connect</h3>
+        <a href="#">Twitter / X Details</a>
+        <a href="#">Instagram Details</a>
+        <a href="#">LinkedIn Details</a>
+      </article>
+      <article>
+        <h3>Contact</h3>
+        <a href="mailto:company@example.com">Contact Email</a>
+        <a href="tel:+910000000000">Contact Phone</a>
+        <a href="#">Other Details</a>
+      </article>
+    </div>
+    <p class="copyright">© MMS Computers</p>
+  </section>
+</main>

@@ -1,0 +1,538 @@
+<header class="mast">
+  <div class="wrap">
+    <a class="logo" routerLink="/owner"><b>MMS</b> Owner workspace</a>
+    <div class="owner-nav" role="navigation" aria-label="Owner apps">
+      <a routerLink="/owner" [class.on]="!tracker">Apps</a><a routerLink="/admin">Admin</a
+      ><a routerLink="/business" [class.on]="tracker">Business Tracker</a>
+    </div>
+    <a class="shop" routerLink="/">Online Store ↗</a>
+  </div>
+</header>
+<main class="wrap">
+  @if (!tracker) {
+    <section class="intro">
+      <div>
+        <small>MMS COMPUTERS & SERVICES</small>
+        <h1>Choose your workspace</h1>
+      </div>
+      <div class="arrows">
+        <button aria-label="Previous app" (click)="slide = 1 - slide">←</button
+        ><button aria-label="Next app" (click)="slide = 1 - slide">→</button>
+      </div>
+    </section>
+    <div
+      class="stage"
+      (touchstart)="touch = $event.touches[0].clientX"
+      (touchend)="swipe($event.changedTouches[0].clientX)"
+    >
+      <div class="track" [style.transform]="slide ? 'translateX(-100%)' : 'translateX(0)'">
+        @for (app of apps; track app.path; let i = $index) {
+          <section class="spotlight" [class.alt]="i" [attr.inert]="slide !== i ? '' : null">
+            <div class="copy">
+              <small>0{{ i + 1 }} / 02 &nbsp; · &nbsp; {{ app.subtitle }}</small>
+              <h2>{{ app.title }}</h2>
+              <p>{{ app.text }}</p>
+              <a class="primary" [routerLink]="app.path">Open {{ app.title }} <span>↗</span></a>
+            </div>
+            <svg class="art" viewBox="0 0 520 360" aria-hidden="true">
+              <defs>
+                <linearGradient [attr.id]="'glass' + i" x2="0.7" y2="1">
+                  <stop stop-color="#ffffff" />
+                  <stop offset=".48" [attr.stop-color]="i ? '#96fcdf' : '#d5c6ff'" />
+                  <stop offset="1" [attr.stop-color]="i ? '#23ac9a' : '#9063fc'" />
+                </linearGradient>
+              </defs>
+              <g
+                transform="translate(260 180) rotate(-19)"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity=".24"
+              >
+                <ellipse rx="268" ry="102" />
+                <ellipse rx="301" ry="127" />
+                <circle cx="-230" cy="52" r="6" fill="white" />
+              </g>
+              @if (!i) {
+                @for (h of [82, 145, 115, 213]; track h; let j = $index) {
+                  <g
+                    [attr.transform]="'translate(' + (70 + j * 94) + ' ' + (307 - j * 17) + ')'"
+                    class="float"
+                    [style.animation-delay]="j * -0.7 + 's'"
+                  >
+                    <path
+                      [attr.d]="'M0 0l54 22 37 -18v-' + h + 'l-54 -22 -37 18Z'"
+                      fill="url(#glass0)"
+                      stroke="#eee7ff"
+                    />
+                    <path
+                      [attr.d]="'M54 22l37 -18v-' + h + 'l-37 18Z'"
+                      fill="#4816cb"
+                      opacity=".55"
+                    />
+                    <path
+                      [attr.transform]="'translate(0 -' + h + ')'"
+                      d="M0 0l54 22 37 -18 -54 -22Z"
+                      fill="#f1ebff"
+                    />
+                  </g>
+                }
+                <path
+                  d="M42 190L175 100L268 128L415 32M361 34L415 32L400 83"
+                  fill="none"
+                  stroke="#ddfc83"
+                  stroke-width="12"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+              } @else {
+                @for (y of [178, 119, 60]; track y; let j = $index) {
+                  <g [attr.transform]="'translate(260 ' + y + ')'">
+                    <path
+                      d="M-162 38L0 -32L162 38V59L0 134L-162 59Z"
+                      fill="url(#glass1)"
+                      stroke="white"
+                    />
+                    <path d="M-162 38L0 113L162 38L0 -32Z" fill="#8cf2da" stroke="white" />
+                  </g>
+                }
+                <path
+                  d="M180 96l80 -34 80 34 -80 37Z M260 62v71M220 79l81 37"
+                  stroke="#126754"
+                  fill="none"
+                  stroke-width="6"
+                />
+              }
+            </svg>
+          </section>
+        }
+      </div>
+    </div>
+    <section class="cards">
+      @for (app of apps; track app.path; let i = $index) {
+        <div class="choice" [class.current]="i === slide">
+          <button (click)="slide = i" [attr.aria-pressed]="slide === i">
+            <b class="tile" [class.green]="i">{{ i ? '▦' : '▥' }}</b
+            ><span
+              ><strong>{{ app.title }}</strong
+              >{{ app.subtitle }}</span
+            ></button
+          ><a [routerLink]="app.path" [attr.aria-label]="'Open ' + app.title">↗</a>
+        </div>
+      }
+    </section>
+  } @else {
+    <section class="intro">
+      <div>
+        <small><a routerLink="/owner">WORKSPACE</a> &nbsp; / &nbsp; SALES & SERVICE</small>
+        <h1>Business Tracker</h1>
+      </div>
+      <div class="tools">
+        <div class="period">
+          <button
+            aria-label="Previous month"
+            [disabled]="month() === '2000-01'"
+            (click)="change(-1)"
+          >
+            ‹
+          </button>
+          <button class="month-trigger" aria-haspopup="dialog" (click)="openCalendar(calendar)">
+            {{ label() }} ⌄
+          </button>
+          <button aria-label="Next month" [disabled]="month() === '2100-12'" (click)="change(1)">
+            ›
+          </button>
+        </div>
+        <dialog
+          #calendar
+          class="calendar"
+          aria-labelledby="calendar-title"
+          (click)="$event.target === calendar && calendar.close()"
+        >
+          <div class="calendar-inner">
+            <div class="controls">
+              <h2 id="calendar-title">Choose a month</h2>
+              <button type="button" aria-label="Close calendar" (click)="calendar.close()">
+                ×
+              </button>
+            </div>
+            <div class="year-line">
+              <button
+                aria-label="Previous year"
+                [disabled]="pickerYear <= 2000"
+                (click)="pickerYear = pickerYear - 1"
+              >
+                ‹
+              </button>
+              <select aria-label="Year" [(ngModel)]="pickerYear">
+                @for (y of years; track y) {
+                  <option [ngValue]="y">{{ y }}</option>
+                }
+              </select>
+              <button
+                aria-label="Next year"
+                [disabled]="pickerYear >= 2100"
+                (click)="pickerYear = pickerYear + 1"
+              >
+                ›
+              </button>
+            </div>
+            <div class="month-list">
+              @for (name of months; track name; let i = $index) {
+                <button
+                  [attr.aria-pressed]="monthKey(i) === month()"
+                  [class.current-month]="monthKey(i) === today().slice(0, 7)"
+                  (click)="pickMonth(monthKey(i), calendar)"
+                >
+                  {{ name }}
+                </button>
+              }
+            </div>
+            <button class="jump" (click)="pickMonth(today().slice(0, 7), calendar)">
+              Go to this month
+            </button>
+          </div>
+        </dialog>
+        @if (data() && !preview()) {
+          <button
+            class="primary"
+            (click)="open('Log sale')"
+            [disabled]="month() > today().slice(0, 7)"
+          >
+            ＋ Log sale
+          </button>
+        }
+      </div>
+    </section>
+    @if (preview()) {
+      <div class="notice">
+        Sample data · Read-only preview
+        <button (click)="preview.set(false); go(0)">Exit preview ×</button>
+      </div>
+    }
+    @if (data(); as m) {
+      <section class="metrics">
+        <div class="goal">
+          <button
+            type="button"
+            class="show-grid"
+            aria-label="Monthly target · View achievement grid"
+            (click)="openGrid()"
+          ></button>
+          <div>
+            <small>MONTHLY TARGET ↗</small>
+            @if (!preview()) {
+              <button class="edit-goal" (click)="open('Monthly goal')">Edit goal</button>
+            }
+          </div>
+          <strong
+            >{{ total() }} <em>/ {{ m.target }}</em></strong
+          >
+          <div class="meter"><i [style.width.%]="percent()"></i></div>
+          <div>
+            <span>{{ percent() }}% achieved</span
+            ><span>{{ goalLeft() ? goalLeft() + ' to go' : 'Goal reached' }}</span>
+          </div>
+        </div>
+        <div>
+          <small>NET SALES</small><strong>{{ money(revenue()) }}</strong
+          ><span>{{ grossUnits() }} units & jobs this month</span>
+        </div>
+        <div>
+          <small>TRANSACTIONS</small><strong>{{ entries().length }}</strong
+          ><span
+            >{{ money(entries().length ? MathRound(revenue() / entries().length) : 0) }} average
+            value</span
+          >
+        </div>
+        <div>
+          <small>DAILY PACE NEEDED</small><strong>{{ remaining() ? pace() : '—' }}</strong
+          ><span>{{ remaining() ? remaining() + ' days remaining' : 'Month closed' }}</span>
+        </div>
+      </section>
+      <div class="tabs">
+        <div>
+          @for (t of tabs; track t; let i = $index) {
+            <button [class.active]="tab() === i" (click)="go(i)">{{ t }}</button>
+          }
+        </div>
+        @if (!preview()) {
+          <button (click)="refresh()">↻ Refresh</button>
+        }
+      </div>
+      @for (t of [tab()]; track t) {
+        <div class="enter">
+          @if (t === 0) {
+            <section class="channel-summary" aria-label="Sales by channel">
+              @for (c of channels(); track c.name) {
+                <button
+                  class="channel-card"
+                  [class.counter]="c.name === 'In-store'"
+                  (click)="go(2); channel.set(c.name)"
+                >
+                  <span class="channel-label"><i></i>{{ c.name }} sales <span>↗</span></span>
+                  <span class="numbers"
+                    ><strong>{{ c.sales }}</strong>
+                    {{ c.sales === 1 ? 'transaction' : 'transactions' }}
+                    <b>{{ money(c.revenue) }}</b></span
+                  >
+                  <span class="meter"><i [style.width.%]="c.percent"></i></span>
+                  <span class="details"
+                    >{{ c.percent }}% of transactions · {{ c.units }} units &amp; jobs</span
+                  >
+                </button>
+              }
+            </section>
+            <section class="split">
+              <article>
+                <h2>Daily sales</h2>
+                <p>Units sold and service jobs completed</p>
+                <div class="chart">
+                  @for (day of chart(); track day.day; let i = $index) {
+                    <button
+                      [class.today]="day.day === today()"
+                      [attr.aria-label]="day.day + ' · ' + day.units + ' units'"
+                      [title]="day.day + ' · ' + day.units + ' units · ' + money(day.amount)"
+                      (click)="go(2); query.set(day.day)"
+                    >
+                      <i [style.height.%]="(day.units / peak()) * 95"></i
+                      ><span>{{ i % 5 === 0 ? i + 1 : '' }}</span>
+                    </button>
+                  }
+                </div>
+                <p>Choose a day to see its entries.</p>
+              </article>
+              <article>
+                <h2>Sales mix</h2>
+                <p>Units by category · Online orders grouped together</p>
+                @for (c of mix(); track c.name) {
+                  <button class="mix" (click)="go(2); filter.set(c.name)">
+                    {{ c.name }}<b>{{ c.units }}</b
+                    ><span class="meter"
+                      ><i [style.width.%]="(100 * c.units) / grossUnits()"></i
+                    ></span>
+                  </button>
+                } @empty {
+                  <div class="empty">No sales recorded this month.</div>
+                }
+              </article>
+            </section>
+          } @else if (t === 1) {
+            <article>
+              <h2 id="achievement" tabindex="-1">Monthly achievement grid</h2>
+              <div class="grid-summary">
+                <span>{{ label() }}</span
+                ><span>Start · {{ m.start }}</span
+                ><b>{{ total() }} / {{ m.target }} achieved</b>
+              </div>
+              <p>Each tick represents one unit or job. Gold marks every 50.</p>
+              <div class="sheet-scroll">
+                <div class="grid">
+                  <b>#</b>
+                  @for (col of months; track col; let c = $index) {
+                    <b>C{{ c + 1 }}</b>
+                  }
+                  @for (n of grid(); track n; let i = $index) {
+                    @if (i % 12 === 0) {
+                      <b>R{{ i / 12 + 1 }}</b>
+                    }
+                    <span
+                      [class.filled]="n <= total()"
+                      [class.gold]="n % 50 === 0"
+                      [attr.aria-label]="n + (n <= total() ? ' achieved' : ' remaining')"
+                      >{{ n }}<i aria-hidden="true">{{ n <= total() ? '✓' : '' }}</i></span
+                    >
+                  }
+                </div>
+              </div>
+            </article>
+          } @else {
+            <article>
+              <div class="controls">
+                <input
+                  aria-label="Search ledger"
+                  placeholder="Search ID, sale, rep or date"
+                  [ngModel]="query()"
+                  (ngModelChange)="query.set($event)"
+                /><select
+                  aria-label="Sales channel"
+                  [ngModel]="channel()"
+                  (ngModelChange)="channel.set($event)"
+                >
+                  <option value="">All channels</option>
+                  @for (c of channels(); track c.name) {
+                    <option>{{ c.name }}</option>
+                  }</select
+                ><select
+                  aria-label="Category"
+                  [ngModel]="filter()"
+                  (ngModelChange)="filter.set($event)"
+                >
+                  <option value="">All categories</option>
+                  @for (c of mix(); track c.name) {
+                    <option>{{ c.name }}</option>
+                  }</select
+                ><button (click)="clear()">Reset</button>
+                @if (!preview()) {
+                  <button class="primary" [disabled]="!filtered().length" (click)="export()">
+                    Export CSV ↓
+                  </button>
+                }
+              </div>
+              <div class="table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Channel</th>
+                      <th>Product / service</th>
+                      <th>Category</th>
+                      <th>Rep</th>
+                      <th>Units</th>
+                      <th>Net sales</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (e of filtered(); track e.id) {
+                      <tr>
+                        <td>{{ e.day }}</td>
+                        <td>
+                          <span class="badge-channel" [class.counter]="!e.online">{{
+                            channelName(e)
+                          }}</span>
+                        </td>
+                        <td>
+                          {{ e.description }}
+                          @if (e.productId) {
+                            <br /><small>{{ e.productId }}</small>
+                          }
+                        </td>
+                        <td>{{ e.category }}</td>
+                        <td>{{ e.rep || '—' }}</td>
+                        <td>{{ e.units }}</td>
+                        <td>{{ money(e.amount) }}</td>
+                        <td>
+                          @if (!e.online && !preview()) {
+                            <button (click)="open('Void entry', e)">Void</button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @if (!filtered().length) {
+                <p>No matching entries.</p>
+              }
+            </article>
+          }
+        </div>
+      }
+      <p class="note">
+        Paid online orders count by order date (IST). Partial refunds reduce revenue only. Fully
+        refunded and cancelled orders are excluded. In-store entries include counter sales and
+        service jobs. They do not change inventory. Only the target uses the selected start date.
+      </p>
+    } @else {
+      <article class="lock">
+        <small>MMS · OWNER ACCESS</small>
+        <h2>{{ status() }}</h2>
+        @if (status() !== 'Loading sales…') {
+          <p>
+            Sign in with your admin Google account through the Online Store profile to see live
+            results.
+          </p>
+          <div class="tools">
+            <a routerLink="/" class="primary">Online Store</a
+            ><button (click)="refresh()">Retry</button
+            ><button (click)="preview.set(true); month.set(today().slice(0, 7))">
+              Preview sample dashboard →
+            </button>
+          </div>
+        }
+      </article>
+    }
+    <dialog (close)="saleOpen.set(false)" #drawer (cancel)="busy() && $event.preventDefault()">
+      <form ngNativeValidate #form="ngForm" (ngSubmit)="form.valid && save()">
+        <div class="controls">
+          <h2>{{ mode }}</h2>
+          <button type="button" aria-label="Close" [disabled]="busy()" (click)="drawer.close()">
+            ×
+          </button>
+        </div>
+        @if (mode === 'Monthly goal') {
+          <label
+            >Target units and jobs<input
+              name="goal"
+              type="number"
+              required
+              min="1"
+              max="3000"
+              [(ngModel)]="goal" /></label
+          ><label
+            >Start date<input
+              type="date"
+              name="start"
+              required
+              [min]="month() + '-01'"
+              [max]="month() + '-' + days()"
+              [(ngModel)]="start"
+          /></label>
+        }
+        @if (mode === 'Log sale') {
+          <p>One product per entry. Online orders are counted automatically.</p>
+          <label
+            >Product ID<input
+              name="productId"
+              autocomplete="off"
+              placeholder="Enter the exact product ID"
+              required
+              [disabled]="busy()"
+              [ngModel]="productId()"
+              (ngModelChange)="productId.set($event)"
+          /></label>
+          <label
+            >Sale date<input
+              type="date"
+              name="day"
+              required
+              [disabled]="busy()"
+              [min]="month() + '-01'"
+              [max]="month() === today().slice(0, 7) ? today() : month() + '-' + days()"
+              [ngModel]="saleDate()"
+              (ngModelChange)="saleDate.set($event)"
+          /></label>
+          <div aria-live="polite">
+            @if (product(); as item) {
+              <div class="product-review">
+                <small>IN-STORE · 1 UNIT</small>
+                <h3>{{ item.description }}</h3>
+                <p>{{ item.category }}</p>
+                <strong>{{ money(item.amount) }}</strong>
+                <p>Catalogue price on the sale date. Invoice discounts are not included.</p>
+              </div>
+            } @else if (lookupStatus()) {
+              <p>{{ lookupStatus() }}</p>
+            }
+          </div>
+        }
+        @if (mode === 'Void entry') {
+          <p>
+            Remove {{ voidRow!.description }} · {{ voidRow!.units }} units ·
+            {{ money(voidRow!.amount) }} from the totals? The original record stays in the database.
+          </p>
+        }
+        @if (problem()) {
+          <p role="alert">{{ problem() }}</p>
+        }
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="busy() || form.invalid || (mode === 'Log sale' && !product())"
+        >
+          {{ busy() ? 'Saving…' : mode === 'Void entry' ? 'Confirm void' : 'Save' }}
+        </button>
+      </form>
+    </dialog>
+  }
+</main>

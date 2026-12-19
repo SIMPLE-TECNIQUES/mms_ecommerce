@@ -1,0 +1,125 @@
+<div (keydown.escape)="url.set(''); trigger.focus()">
+  <button
+    #trigger
+    class="trigger"
+    type="button"
+    aria-label="Share product"
+    title="Share product"
+    [attr.aria-expanded]="!!url()"
+    (click)="toggle()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3" />
+    </svg>
+  </button>
+  @if (url()) {
+    <div class="panel" role="group" aria-label="Share product">
+      <a [href]="links().email" (click)="url.set('')">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <path d="m3 6 9 7 9-7" /></svg
+        >Email
+      </a>
+      <button
+        type="button"
+        class="close"
+        aria-label="Close share options"
+        (click)="url.set(''); trigger.focus()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
+      </button>
+      <a [href]="links().whatsapp" target="_blank" rel="noopener noreferrer" (click)="url.set('')">
+        <svg class="brand" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" fill="#18b957" />
+          <path stroke="white" stroke-width="1.5" d="M5.4 16.1a7.7 7.7 0 1 1 2.8 2.6L4.3 20Z" />
+          <path
+            fill="white"
+            d="M9.5 7.5H8.3c-3 2.6 2.1 8.7 6.2 9 1.5 0 2.4-1.3 2.2-2.4l-2.6-1.3-1.2 1.3a8 8 0 0 1-3.1-3l1-1.2Z"
+          /></svg
+        >WhatsApp
+      </a>
+      <button type="button" class="instagram" (click)="copy(true)" title="Copy link for Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <linearGradient id="ig" x1="0" y1="1" x2="0.65" y2="0">
+              <stop stop-color="#ffbd35" />
+              <stop offset=".5" stop-color="#ed2267" />
+              <stop offset="1" stop-color="#893fd1" />
+            </linearGradient>
+          </defs>
+          <rect width="24" height="24" rx="7" stroke="none" fill="url(#ig)" />
+          <rect x="4" y="4" width="16" height="16" rx="5" stroke="white" stroke-width="1.7" />
+          <circle cx="12" cy="12" r="4" stroke="white" stroke-width="1.7" />
+          <circle cx="17" cy="7" r="1.1" stroke="none" fill="white" /></svg
+        >Instagram
+      </button>
+      @if (instagram()) {
+        <div class="instructions" role="status">
+          @if (copyState() === 'copied') {
+            Link copied! Paste it into a direct message.
+          } @else {
+            Copy this link and paste it into a direct message.
+            <input
+              readonly
+              aria-label="Product link"
+              [value]="url()"
+              #igLink
+              (focus)="igLink.select()"
+              (click)="igLink.select()"
+            />
+          }
+          <a
+            href="https://www.instagram.com/direct/inbox/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Open Instagram ↗</a
+          >
+        </div>
+      }
+      <a [href]="links().pinterest" target="_blank" rel="noopener noreferrer" (click)="url.set('')">
+        <svg class="brand" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" fill="#c8102e" />
+          <path
+            fill="white"
+            d="M9 23c1-1.5 1.6-4 2-6 1 1.4 3.8 1.6 5.6.2 2-1.5 3-4 3-6.8C19.6 6 16 3.5 12 3.5 7 3.5 4 7 4 11c0 2 .9 4 2.7 4.6l.5-2C5 10 7.7 5.7 12 5.7c3.3 0 5 2.2 5 5 0 3-1.5 5.5-3.6 5.5-1.2 0-2-1-1.7-2.1l1-4c.4-3-3.7-2.8-3.7 1 0 1 .4 1.8.4 1.8L7.8 20v2.3Z"
+          /></svg
+        >Pinterest
+      </a>
+      <a [href]="links().facebook" target="_blank" rel="noopener noreferrer" (click)="url.set('')">
+        <svg class="brand" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" fill="#3574cf" />
+          <path
+            fill="white"
+            d="M10 24V14H7v-3h3V8q0-5 7-4v3q-4-.5-3.5 2v2H17l-.6 3h-2.9v10Z"
+          /></svg
+        >Facebook
+      </a>
+      <a [href]="links().x" target="_blank" rel="noopener noreferrer" (click)="url.set('')">
+        <svg class="brand" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" fill="black" />
+          <path
+            stroke="white"
+            stroke-width="1.1"
+            d="M6 5.5h3.6L18 18.5h-3.6ZM6 18.5l5-5.8m2-2.2 4.3-5"
+          /></svg
+        >X (Twitter)
+      </a>
+      <button class="copy" type="button" (click)="copy()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M10 13a4 4 0 0 1 0-6l3-3a4.25 4.25 0 0 1 6 6l-2 2M14 11a4 4 0 0 1 0 6l-3 3a4.25 4.25 0 0 1-6-6l2-2"
+          />
+        </svg>
+        <span role="status">{{
+          !instagram() && copyState() === 'copied' ? 'Link copied!' : 'Copy Link'
+        }}</span>
+      </button>
+      @if (!instagram() && copyState() === 'manual') {
+        <label
+          >Copy this link manually
+          <input readonly [value]="url()" #link (focus)="link.select()" (click)="link.select()" />
+        </label>
+      }
+    </div>
+  }
+</div>

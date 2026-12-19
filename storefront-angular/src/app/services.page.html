@@ -1,0 +1,182 @@
+<main class="page-main services-main">
+  <section class="service-market-hero">
+    <div>
+      <p class="eyebrow">MMS Service Desk</p>
+      <h1>Amazon-style electronics service marketplace for MMS customers</h1>
+      <p>
+        Pick a category, compare common service options and book support for laptops, printers,
+        cameras, desktops and accessories without leaving the online store.
+      </p>
+      <div class="hero-actions">
+        <a class="button primary" href="#service-request">Book service</a>
+        <a class="button secondary" href="#service-categories">Browse categories</a>
+      </div>
+    </div>
+
+    <aside class="service-assurance-panel" aria-label="MMS service promises">
+      <span>Priority service</span>
+      <strong>Same-day triage for common issues</strong>
+      <small>Diagnosis, installation, upgrade planning and request tracking in one flow.</small>
+      <div>
+        <b>5</b>
+        <small>service categories</small>
+      </div>
+    </aside>
+  </section>
+
+  <section id="service-categories" class="service-category-grid" aria-label="Electronics service categories">
+    @for (group of store.serviceGroups; track group.category) {
+      <button
+        class="service-category-card"
+        type="button"
+        [class.active]="selectedCategory === group.category"
+        (click)="selectCategory(group.category)"
+      >
+        <b>{{ group.services.length }} services</b>
+        <span>{{ group.title }}</span>
+        <small>{{ group.summary }}</small>
+      </button>
+    }
+  </section>
+
+  <section class="service-fast-lane" aria-label="Fast service options">
+    <article>
+      <span>01</span>
+      <strong>Choose a service</strong>
+      <small>Start with the category that matches the device or support need.</small>
+    </article>
+    <article>
+      <span>02</span>
+      <strong>Share the model</strong>
+      <small>Add device details, symptoms, contact number and support preference.</small>
+    </article>
+    <article>
+      <span>03</span>
+      <strong>Track the request</strong>
+      <small>MMS staff can review and update service status from the admin panel.</small>
+    </article>
+  </section>
+
+  <section class="service-detail-shell">
+    <div class="service-list-panel">
+      <div class="section-heading">
+        <p class="eyebrow">Available Services</p>
+        <h2>{{ selectedGroup.title }}</h2>
+        <p>{{ selectedGroup.summary }}</p>
+      </div>
+
+      <div class="service-card-list" aria-label="Services for selected category">
+        @for (service of selectedGroup.services; track service.title) {
+          <button
+            class="service-list-item"
+            type="button"
+            [class.active]="selectedService === service.title"
+            (click)="selectedService = service.title"
+          >
+            <span>
+              <em>Service option</em>
+              <strong>{{ service.title }}</strong>
+              <small>{{ service.summary }}</small>
+            </span>
+            <b>{{ service.turnaround }}</b>
+          </button>
+        }
+      </div>
+    </div>
+
+    <form id="service-request" class="query-form service-request-form" (ngSubmit)="submitQuery()">
+      <p class="eyebrow">Request</p>
+      <h2>Customisable service request</h2>
+
+      <label>
+        Electronics Category
+        <select name="category" [(ngModel)]="selectedCategory" (ngModelChange)="selectCategory($event)">
+          @for (group of store.serviceGroups; track group.category) {
+            <option [value]="group.category">{{ group.title }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Service
+        <select name="service" [(ngModel)]="selectedService">
+          @for (service of selectedGroup.services; track service.title) {
+            <option [value]="service.title">{{ service.title }}</option>
+          }
+        </select>
+      </label>
+
+      @if (selectedServiceDetail) {
+        <p class="service-selected-note">
+          {{ selectedServiceDetail.summary }} · Typical time {{ selectedServiceDetail.turnaround }}
+        </p>
+      }
+
+      <label>
+        Product or model
+        <input
+          name="productModel"
+          type="text"
+          placeholder="Example: HP laptop, Epson printer, gaming PC"
+          [(ngModel)]="productModel"
+        />
+      </label>
+
+      <label>
+        Preferred support
+        <select name="preferredMode" [(ngModel)]="preferredMode">
+          <option value="store_visit">Store visit</option>
+          <option value="pickup">Pickup request</option>
+          <option value="onsite">On-site visit</option>
+          <option value="remote">Remote guidance</option>
+        </select>
+      </label>
+
+      <label>
+        Custom service needed
+        <input
+          name="customService"
+          type="text"
+          placeholder="Anything not listed above"
+          [(ngModel)]="customService"
+        />
+      </label>
+
+      <label>
+        Name
+        <input name="name" type="text" autocomplete="name" required [(ngModel)]="name" />
+      </label>
+
+      <label>
+        Email
+        <input name="email" type="email" autocomplete="email" required [(ngModel)]="email" />
+      </label>
+
+      <label>
+        Phone number
+        <input name="phone" type="tel" autocomplete="tel" required [(ngModel)]="phone" />
+      </label>
+
+      <label>
+        Issue details
+        <textarea
+          name="query"
+          rows="5"
+          required
+          placeholder="Describe the issue, urgency, accessories included, or preferred time."
+          [(ngModel)]="query"
+        ></textarea>
+      </label>
+
+      <button class="button primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Submitting...' : 'Submit Service Request' }}
+      </button>
+      @if (serviceMessage()) {
+        <p class="form-message success">{{ serviceMessage() }}</p>
+      }
+      @if (serviceError()) {
+        <p class="form-message error">{{ serviceError() }}</p>
+      }
+    </form>
+  </section>
+</main>

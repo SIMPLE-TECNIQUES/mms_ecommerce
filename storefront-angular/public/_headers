@@ -1,0 +1,24 @@
+# Static-host response headers (Netlify / Cloudflare Pages format). Other hosts (nginx, IIS,
+# Apache) ignore this file: see deploy/nginx.conf.example for the same rules.
+#
+# HSTS is deliberately not enabled yet. Turn it on only after every page and subdomain works over
+# HTTPS, because browsers remember it for a year. To enable, add this line under "/*":
+#   Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/cart
+  X-Robots-Tag: noindex, nofollow
+
+/admin
+  X-Robots-Tag: noindex, nofollow
+
+/account
+  X-Robots-Tag: noindex, nofollow
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8

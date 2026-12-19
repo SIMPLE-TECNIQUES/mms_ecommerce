@@ -1,0 +1,114 @@
+<main class="page-main account-page">
+  <header class="account-head">
+    <p class="eyebrow">My account</p>
+    <h1>Orders and service requests</h1>
+  </header>
+
+  @if (!auth.user()) {
+    <section class="account-panel">
+      <h2>Sign in to see your history</h2>
+      <p>
+        Use <strong>Continue with Google</strong> in the profile menu (top right). Orders and
+        service requests linked to your account will appear here.
+      </p>
+    </section>
+  } @else if (auth.user()?.provider !== 'google') {
+    <section class="account-panel">
+      <h2>Google sign-in needed</h2>
+      <p>
+        You are signed in as {{ auth.user()?.email }} with the quick name and email login. That
+        login does not confirm the email address is yours, so order history is only shown after
+        signing in with Google.
+      </p>
+      <p>
+        Your order and ticket numbers were shown when you placed them; the store can also look them
+        up for you.
+      </p>
+    </section>
+  } @else {
+    <p class="account-sub">Signed in as {{ auth.user()?.email }}</p>
+    <mms-account-checkout-profile />
+    @if (error()) {
+      <p class="form-message error">{{ error() }}</p>
+    }
+    @if (loading() && !loaded()) {
+      <p>Loading…</p>
+    }
+
+    <section class="account-section" aria-labelledby="orders-title">
+      <h2 id="orders-title">Orders</h2>
+      @for (order of orders(); track order.id) {
+        <article class="account-card">
+          <div class="account-card-head">
+            <strong>Order #{{ order.id }}</strong>
+            @if (order.createdAt) {
+              <span>{{ order.createdAt | date: 'd MMM y' }}</span>
+            }
+            <span class="account-pill" [class.muted]="order.status === 'cancelled'">{{
+              orderStatus(order)
+            }}</span>
+            <span class="account-pill" [class.good]="order.paymentStatus === 'paid'">{{
+              paymentLabel(order)
+            }}</span>
+          </div>
+          <ul>
+            @for (item of order.items; track $index) {
+              <li>
+                <a [routerLink]="['/products', item.productId]">{{ item.productName }}</a>
+                × {{ item.quantity }} · {{ item.lineTotal | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </li>
+            }
+          </ul>
+          @if (order.checkoutDetails; as details) {
+            <mms-checkout-details-summary [details]="details" />
+          }
+          <div class="account-card-foot">
+            <strong>{{ order.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+            @if (
+              order.status === 'pending' &&
+              order.inventoryReserved &&
+              order.reservationExpiresAt &&
+              order.paymentStatus !== 'paid'
+            ) {
+              <small>Reserved until {{ order.reservationExpiresAt | date: 'd MMM, h:mm a' }}</small>
+            }
+            @if (order.invoiceNumber) {
+              <small>Invoice {{ order.invoiceNumber }}</small>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (loaded()) {
+          <p class="account-empty">No orders yet. <a routerLink="/">Browse products</a></p>
+        }
+      }
+    </section>
+
+    <section class="account-section" aria-labelledby="tickets-title">
+      <h2 id="tickets-title">Service requests</h2>
+      @for (ticket of tickets(); track ticket.id) {
+        <article class="account-card">
+          <div class="account-card-head">
+            <strong>Request #{{ ticket.id }}</strong>
+            @if (ticket.createdAt) {
+              <span>{{ ticket.createdAt | date: 'd MMM y' }}</span>
+            }
+            <span
+              class="account-pill"
+              [class.good]="ticket.status === 'resolved' || ticket.status === 'closed'"
+            >
+              {{ ticketStatus(ticket.status) }}
+            </span>
+          </div>
+          <p>{{ ticketTitle(ticket) }}</p>
+        </article>
+      } @empty {
+        @if (loaded()) {
+          <p class="account-empty">
+            No service requests yet. <a routerLink="/services">Book a service</a>
+          </p>
+        }
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,37 @@
+# MMS Computers
+
+> Electronics store and service desk in India for laptops, cameras, desktop PCs, printers and accessories. Customers can buy products with setup support and book repairs, installation, upgrades and maintenance (store visit, pickup, onsite or remote).
+
+Prices are in Indian rupees (INR). Product availability and prices on the live site are authoritative; the summaries below describe what the store offers.
+
+## Key pages
+
+- [Shop and service hub](/): product catalogue with category, budget and service filters, plus quick service booking.
+- [Service marketplace](/services): book a repair, installation or support request by device category.
+- Product pages: every product has its own page at /products/{product-id} with price, stock, highlights and included setup support.
+
+## Product categories
+
+- Laptops: student, business and gaming laptops with OS setup, data migration and warranty reminders.
+- Cameras: mirrorless creator kits and accessories with setup, firmware updates and lens cleaning.
+- Desktop PCs: custom gaming and workstation builds with compatibility checks, assembly, BIOS setup and burn-in reports.
+- Printers: home and office ink-tank and multifunction printers with installation, Wi-Fi and driver setup.
+- Accessories and power: USB-C docks, UPS and surge protection bundles with compatibility checks and power sizing.
+
+## Services
+
+- Laptop: diagnosis and health check; SSD, RAM and data migration; screen, keyboard and battery replacement; cleaning and overheating fixes; OS, driver and virus cleanup.
+- Printer: installation and Wi-Fi setup; print-quality correction; paper jam and feed repair; ink, toner and maintenance kit support.
+- Camera: setup and demo; firmware and lens checks; sensor, lens and body cleaning.
+- Desktop PC: custom assembly; performance upgrades; troubleshooting and OS recovery.
+- Accessories and power: dock and accessory compatibility; UPS and power sizing; warranty and service-plan guidance.
+- Support modes: store visit, pickup, onsite visit or remote support.
+
+## Optional
+
+- [Sitemap](/sitemap.xml)
+- [Product sitemap with photos](/api/sitemap-products.xml)
+
+## Payments
+
+- Pay online at checkout (UPI, cards, netbanking through Razorpay) when enabled, pay after confirmation, UPI on confirmation, or card terminal in store.

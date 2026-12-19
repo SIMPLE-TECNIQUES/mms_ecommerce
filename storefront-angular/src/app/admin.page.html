@@ -1,0 +1,767 @@
+<main class="page-main admin-main">
+  <section class="admin-toolbar" aria-label="Admin controls">
+    <div>
+      <p class="eyebrow"><a href="/owner">← Owner apps</a> · Admin</p>
+      <h1>Operations</h1>
+    </div>
+    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">
+        Overview
+      </button>
+      @if (auth.isAdmin()) {
+      <button type="button" [class.active]="activeTab === 'products'" (click)="setTab('products')">
+        Products
+      </button>
+      }
+      <button type="button" [class.active]="activeTab === 'inventory'" (click)="setTab('inventory')">
+        Sales &amp; Stock
+      </button>
+      <button type="button" [class.active]="activeTab === 'orders'" (click)="setTab('orders')">Orders</button>
+      <button type="button" [class.active]="activeTab === 'services'" (click)="setTab('services')">
+        Service Tickets
+      </button>
+      @if (auth.isAdmin()) {
+        <button type="button" [class.active]="activeTab === 'users'" (click)="setTab('users')">Users</button>
+      }
+      <button type="button" [class.active]="activeTab === 'seoGeo'" (click)="setTab('seoGeo')">
+        SEO/GEO
+      </button>
+    </div>
+  </section>
+
+  <section class="admin-action-row" aria-label="Admin access">
+    <p class="admin-access-note">
+      @if (auth.isStaff()) {
+        Signed in as {{ auth.user()?.email }} ({{ auth.user()?.role }}).
+      } @else if (auth.user()?.provider === 'google') {
+        Signed in as {{ auth.user()?.email }}. Ask an admin to give this account staff access.
+      } @else {
+        Sign in with Google using an account with staff or admin access.
+      }
+    </p>
+  </section>
+
+  @if (activeTab === 'overview') {
+    <section class="dashboard-summary" aria-label="Operations summary">
+      <article>
+        <span>Sales</span>
+        <strong>{{ totalSales | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+        <small>Paid or completed orders</small>
+        <button class="button secondary" type="button" (click)="openInventory('sales')">View monthly sales</button>
+      </article>
+      <article>
+        <span>Pending Payments</span>
+        <strong>{{ pendingPayments }}</strong>
+        <small>{{ pendingPaymentValue | currency: 'INR' : 'symbol' : '1.0-0' }} awaiting collection</small>
+      </article>
+      <article>
+        <span>Stock Risk</span>
+        <strong>{{ stockRiskProducts.length }}</strong>
+        <small>Products at 3 units or lower</small>
+        <button class="button secondary" type="button" (click)="openInventory('stock')">View stock records</button>
+      </article>
+      <article>
+        <span>Open Tickets</span>
+        <strong>{{ openTickets }}</strong>
+        <small>New, assigned, active or waiting</small>
+      </article>
+      <article>
+        <span>Fulfilment Workload</span>
+        <strong>{{ fulfillmentWorkload }}</strong>
+        <small>{{ reservedInventoryOrders }} orders still reserving inventory</small>
+      </article>
+    </section>
+
+    <section class="admin-overview-grid">
+      <article class="admin-overview-panel">
+        <div>
+          <p class="eyebrow">Inventory</p>
+          <h2>Stock risk</h2>
+        </div>
+        <div class="summary-list">
+          @for (product of stockRiskProducts.slice(0, 5); track product.id) {
+            <div>
+              <span>{{ product.name }}</span>
+              <strong>{{ product.stock }} left</strong>
+            </div>
+          } @empty {
+            <p class="empty-state compact">No low-stock products.</p>
+          }
+        </div>
+      </article>
+
+      <article class="admin-overview-panel">
+        <div>
+          <p class="eyebrow">Payments</p>
+          <h2>Pending collection</h2>
+        </div>
+        <div class="summary-list">
+          @for (order of pendingPaymentOrders.slice(0, 6); track order.id) {
+            <div>
+              <span>#{{ order.id }} · {{ order.customerName }}</span>
+              <strong>{{ order.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+            </div>
+          } @empty {
+            <p class="empty-state compact">No pending payments.</p>
+          }
+        </div>
+      </article>
+
+      <article class="admin-overview-panel">
+        <div>
+          <p class="eyebrow">Service</p>
+          <h2>Ticket workload</h2>
+        </div>
+        <div class="summary-list">
+          @for (request of openServiceRequests.slice(0, 6); track request.id) {
+            <div>
+              <span>#{{ request.id }} · {{ request.customerName }}</span>
+              <strong>{{ request.status }}</strong>
+            </div>
+          } @empty {
+            <p class="empty-state compact">No open service tickets.</p>
+          }
+        </div>
+      </article>
+    </section>
+  }
+
+  @if (activeTab === 'inventory') {
+    <mms-admin-inventory-report [section]="inventorySection" (sectionChange)="inventorySection = $event" />
+  }
+
+  @if (auth.isAdmin() && activeTab === 'products') {
+    <section class="admin-action-row">
+      <button class="button secondary" type="button" [disabled]="saving || deletingProduct" (click)="newProduct()">New Product</button>
+    </section>
+
+    <section class="admin-shell">
+      <div class="admin-list" aria-label="Product list">
+        @for (product of store.products(); track product.id) {
+          <article class="admin-product-row" [class.active]="editingId === product.id">
+            <div class="admin-product-details">
+              <strong>{{ product.name }}</strong>
+              <small>{{ product.id }} · {{ product.category }} · {{ product.stock }} in stock</small>
+            </div>
+            <div class="admin-product-controls">
+              <b>{{ product.price | currency: 'INR' : 'symbol' : '1.0-0' }}</b>
+              <div class="admin-product-actions">
+                <button class="admin-product-icon admin-edit-product" type="button"
+                  [disabled]="saving || deletingProduct" [attr.aria-label]="'Edit ' + product.name"
+                  data-tooltip="Edit product details" (click)="editProduct(product)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m14 6 4 4M4 20l4-.8L20 7.2a2.8 2.8 0 0 0-4-4L4.8 15.2 4 20Z" />
+                  </svg>
+                </button>
+                @if (auth.isAdmin()) {
+                  <button class="admin-product-icon admin-delete-product" type="button"
+                    [disabled]="saving || deletingProduct" [attr.aria-label]="'Delete ' + product.name"
+                    [attr.aria-expanded]="productToDelete?.id === product.id"
+                    data-tooltip="Remove from catalog" (click)="productToDelete = product">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6m4-6v6" />
+                    </svg>
+                  </button>
+                }
+              </div>
+            </div>
+            @if (productToDelete?.id === product.id) {
+              <div class="admin-product-delete-confirm" role="group" [attr.aria-label]="'Confirm deletion of ' + product.name">
+                <p>Remove {{ product.name }} from the catalog? Existing orders will keep its details.</p>
+                <button type="button" class="button secondary" [disabled]="deletingProduct" (click)="productToDelete = null">Cancel</button>
+                <button type="button" class="button admin-confirm-delete" [disabled]="deletingProduct" (click)="deleteProduct(product)">{{ deletingProduct ? 'Deleting…' : 'Delete product' }}</button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+
+      <form class="query-form admin-form" (ngSubmit)="save()">
+        <h2>{{ editingId ? 'Edit Product' : 'Create Product' }}</h2>
+
+        @if (editingId) {
+          <label>Product ID <input type="text" [value]="editingId" readonly /></label>
+        } @else {
+          <p>Product ID is assigned from the category when you save.</p>
+        }
+
+        <fieldset class="admin-product-lookup" [disabled]="lookupBusy || saving || deletingProduct">
+          <legend>Find product details</legend>
+          <label>
+            Look up by
+            <select name="lookupBy" [(ngModel)]="lookupBy">
+              <option value="model">Model name and serial number (Samsung phones)</option>
+              <option value="barcode">Barcode (UPC, EAN or GTIN)</option>
+              <option value="partNumber">Brand and exact part number</option>
+            </select>
+          </label>
+          @if (lookupBy === 'model') {
+            <label>
+              Model name
+              <input name="lookupModel" type="text" maxlength="100" placeholder="Samsung Galaxy F70e" [(ngModel)]="lookupModel"
+                (keydown.enter)="$event.preventDefault(); lookupProduct()" />
+            </label>
+            <label>
+              Serial number or model code
+              <input name="lookupSerialNumber" type="text" maxlength="100" autocomplete="off" spellcheck="false"
+                placeholder="Serial number or SM-E076BDBAINS" [(ngModel)]="lookupSerialNumber" aria-describedby="lookup-serial-help"
+                (keydown.enter)="$event.preventDefault(); lookupProduct()" />
+            </label>
+            <small id="lookup-serial-help">A model code can select the exact variant. Device serial numbers are checked in this form and aren't sent to Samsung or saved with the product.</small>
+          } @else if (lookupBy === 'barcode') {
+            <label>
+              Barcode
+              <input name="lookupBarcode" type="text" inputmode="numeric" maxlength="14" [(ngModel)]="lookupBarcode"
+                (keydown.enter)="$event.preventDefault(); lookupProduct()" />
+            </label>
+          } @else {
+            <div class="admin-form-grid">
+              <label>
+                Brand
+                <input name="lookupBrand" type="text" maxlength="100" [(ngModel)]="lookupBrand"
+                  (keydown.enter)="$event.preventDefault(); lookupProduct()" />
+              </label>
+              <label>
+                Manufacturer part number
+                <input name="lookupPartCode" type="text" maxlength="100" [(ngModel)]="lookupPartCode"
+                  (keydown.enter)="$event.preventDefault(); lookupProduct()" />
+              </label>
+            </div>
+          }
+          <button class="button secondary" type="button" (click)="lookupProduct()"
+            [disabled]="lookupBy === 'model' ? !lookupModel.trim() || !lookupSerialNumber.trim() : lookupBy === 'barcode' ? !lookupBarcode.trim() : !lookupBrand.trim() || !lookupPartCode.trim()">
+            {{ lookupBusy ? 'Finding product…' : 'Load photo and specs' }}
+          </button>
+        </fieldset>
+        @if (lookupError) {
+          <p class="form-message error" role="alert">{{ lookupError }}</p>
+        }
+        @if (lookupMessage) {
+          <p class="form-message success" role="status">{{ lookupMessage }}</p>
+        }
+        @if (lookupMatches.length) {
+          <div class="admin-list" aria-label="Matching variants">
+            @for (match of lookupMatches; track match.catalog.sourceUrl) {
+              <button type="button" class="button secondary" [disabled]="saving || deletingProduct" (click)="applyProductMatch(match)">
+                {{ match.name }} · {{ match.catalog.modelCode || match.catalog.partCode }}
+              </button>
+            }
+          </div>
+        }
+        @if (form.catalog; as catalog) {
+          <p>{{ catalog.sourceUrl ? 'Manufacturer match' : 'Icecat match' }} · {{ catalog.brand }} {{ catalog.partCode }}
+            @if (catalog.gtins; as gtins) {
+              @if (gtins.length) { · {{ gtins.join(', ') }} }
+            }
+          </p>
+          @if (form.imageUrl) {
+            <img class="admin-catalog-photo" [src]="form.imageUrl" [alt]="form.name" width="120" height="120" />
+          }
+        }
+
+        <label>
+          Name
+          <input name="name" type="text" required [(ngModel)]="form.name" />
+        </label>
+
+        <div class="admin-form-grid">
+          <label>
+            Category
+            <select name="category" required [(ngModel)]="form.category">
+              @for (category of store.categories(); track category.id) {
+                <option [value]="category.id">{{ category.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Selling Price
+            <input name="price" type="number" min="0" required [(ngModel)]="form.price" />
+          </label>
+        </div>
+
+        <label>
+          Available Stock
+          <input name="stock" type="number" min="0" step="1" required [(ngModel)]="form.stock" />
+        </label>
+        @if (stockConflict; as conflict) {
+          <div>
+            <p class="form-message error" role="alert">
+              Stock changed while you were editing. {{ conflict.currentStock }} units are currently available.
+              Load that quantity before saving or making a new stock adjustment.
+            </p>
+            <button class="button secondary" type="button" (click)="useCurrentStock()">Use current stock</button>
+          </div>
+        }
+
+        <div class="admin-form-grid">
+          <label>
+            Icon
+            <select name="icon" required [(ngModel)]="form.icon">
+              @for (icon of icons; track icon) {
+                <option [value]="icon">{{ icon }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Badge
+            <input name="badge" type="text" [(ngModel)]="form.badge" />
+          </label>
+        </div>
+
+        <label>
+          Use Case
+          <input name="useCase" type="text" required [(ngModel)]="form.useCase" />
+        </label>
+
+        <label>
+          Description
+          <textarea name="description" rows="4" required [(ngModel)]="form.description"></textarea>
+        </label>
+        <label>
+          Photo URL
+          <input
+            name="imageUrl"
+            type="text"
+            placeholder="https://example.com/photo.jpg or /assets/products/photo.jpg"
+            [(ngModel)]="form.imageUrl"
+            aria-describedby="product-photo-url-help"
+          />
+          <small id="product-photo-url-help">
+            Use a link that opens the image itself. Leave it blank to show the product icon.
+          </small>
+        </label>
+
+        <label>
+          Specs
+          <textarea name="specs" rows="4" placeholder="One specification per line" [(ngModel)]="specsText"></textarea>
+        </label>
+
+        <label>
+          Services
+          <input
+            name="services"
+            type="text"
+            placeholder="OS setup, Data migration"
+            [(ngModel)]="servicesText"
+          />
+        </label>
+
+        <button class="button primary" type="submit" [disabled]="saving || deletingProduct || !!stockConflict || lookupBusy">
+          {{ saving ? 'Saving...' : 'Save Product' }}
+        </button>
+
+        @if (message) {
+          <p class="form-message success">{{ message }}</p>
+        }
+        @if (error) {
+          <p class="form-message error">{{ error }}</p>
+        }
+      </form>
+    </section>
+  }
+
+  @if (activeTab === 'orders') {
+    <section class="admin-action-row">
+      <button class="button secondary" type="button" (click)="loadOrders()">Refresh Orders</button>
+    </section>
+
+    <section class="admin-table" aria-label="Orders">
+      @if (loadingOrders) {
+        <p class="empty-state">Loading orders...</p>
+      }
+      @if (ordersError) {
+        <p class="form-message error">{{ ordersError }}</p>
+      }
+      @for (order of orders; track orderRowKey(order)) {
+        <article class="admin-record">
+          <div>
+            <span class="product-meta">
+              Order #{{ order.id }}
+              @if (order.createdAt) {
+                · {{ order.createdAt | date: 'd MMM y, h:mm a' }}
+              }
+            </span>
+            <h2>{{ order.customerName }}</h2>
+            <p>{{ order.customerEmail }}</p>
+            @if (order.checkoutDetails; as details) {
+              <mms-checkout-details-summary [details]="details" />
+            }
+            <p>{{ order.items?.length || 0 }} items · {{ order.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+            <small>
+              Payment: {{ order.paymentMethod }} / {{ order.paymentStatus }} · Fulfilment: {{ order.fulfillmentStatus }} ·
+              Inventory {{ order.inventoryReserved ? 'reserved' : 'released' }}
+            </small>
+            @if (order.inventoryReserved && order.reservationExpiresAt && order.status === 'pending') {
+              <small>Stock is released at {{ order.reservationExpiresAt | date: 'd MMM, h:mm a' }} unless paid or confirmed.</small>
+            }
+            @if (order.settlementNotes) {
+              <small class="admin-note">{{ order.settlementNotes }}</small>
+            }
+            @if (order.paymentProvider || order.paymentReference || order.transactionId) {
+              <small>
+                Provider {{ order.paymentProvider || 'pending' }} · Reference {{ order.paymentReference || 'pending' }} ·
+                Transaction {{ order.transactionId || 'pending' }}
+              </small>
+            }
+            @if (order.invoiceNumber || order.trackingId || order.assignedStaff) {
+              <small>
+                Invoice {{ order.invoiceNumber || 'pending' }} · Tracking {{ order.trackingId || 'pending' }} ·
+                Staff {{ order.assignedStaff || 'unassigned' }}
+              </small>
+            }
+          </div>
+          <div class="admin-status-stack">
+            <label>
+              Order
+              <select [ngModel]="order.status" (ngModelChange)="updateOrderStatus(order, $event)">
+                @for (status of orderStatuses; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Payment
+              <select [ngModel]="order.paymentStatus" [disabled]="order.paymentMethod === 'razorpay'" (ngModelChange)="updatePaymentStatus(order, $event)">
+                @for (status of paymentStatuses; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Fulfilment
+              <select [ngModel]="order.fulfillmentStatus" (ngModelChange)="updateFulfillmentStatus(order, $event)">
+                @for (status of fulfillmentStatuses; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <div class="admin-payment-form">
+            <label>
+              Payment Provider
+              <input
+                name="payment-provider-{{ order.id }}"
+                type="text"
+                placeholder="Razorpay, Stripe, bank, cash"
+                [readOnly]="order.paymentMethod === 'razorpay'"
+                [(ngModel)]="paymentForm(order).paymentProvider"
+              />
+            </label>
+            <label>
+              Payment Reference
+              <input
+                name="payment-reference-{{ order.id }}"
+                type="text"
+                [readOnly]="order.paymentMethod === 'razorpay'"
+                [(ngModel)]="paymentForm(order).paymentReference"
+              />
+            </label>
+            <label>
+              Transaction ID
+              <input
+                name="transaction-{{ order.id }}"
+                type="text"
+                [readOnly]="order.paymentMethod === 'razorpay'"
+                [(ngModel)]="paymentForm(order).transactionId"
+              />
+            </label>
+            <label>
+              Settlement Notes
+              <textarea
+                name="settlement-notes-{{ order.id }}"
+                rows="2"
+                [(ngModel)]="paymentForm(order).settlementNotes"
+              ></textarea>
+            </label>
+            <button class="button secondary" type="button" (click)="updatePaymentDetails(order)">
+              Save Payment Details
+            </button>
+          </div>
+          @if (order.paymentMethod === 'razorpay' && store.paymentConfig().razorpay.enabled) {
+            <div class="admin-payment-form">
+              <label>
+                Razorpay payment ID for reconciliation
+                <input name="reconcile-payment-{{ order.id }}" type="text" placeholder="pay_…" [(ngModel)]="reconciliationIDs[order.id]" />
+              </label>
+              <button class="button secondary" type="button"
+                [disabled]="!reconciliationIDs[order.id]?.trim() || reconcilingOrders.has(order.id)"
+                (click)="reconcileRazorpayPayment(order)">
+                {{ reconcilingOrders.has(order.id) ? 'Checking…' : 'Verify with Razorpay' }}
+              </button>
+              @if (reconciliationMessages[order.id]) {
+                <p class="form-message success" role="status">{{ reconciliationMessages[order.id] }}</p>
+              }
+            </div>
+          }
+          @if (canRefundOnline(order) || refundForm(order).open || (order.refundedAmount || 0) > 0) {
+            <div class="admin-refund">
+              <div class="admin-refund-head">
+                <p>
+                  @if ((order.refundedAmount || 0) > 0) {
+                    Refunded {{ order.refundedAmount | currency: 'INR' : 'symbol' : '1.0-0' }} of
+                    {{ order.totalAmount | currency: 'INR' : 'symbol' : '1.0-0' }}
+                  } @else {
+                    Paid online with Razorpay
+                  }
+                </p>
+                <button class="button secondary" type="button" (click)="toggleRefund(order)">
+                  {{ refundForm(order).open ? 'Close refunds' : canRefundOnline(order) ? 'Refund…' : 'View refunds' }}
+                </button>
+              </div>
+              @if (refundForm(order).open) {
+                @if (canRefundOnline(order)) {
+                  <div class="admin-refund-form">
+                    <label>
+                      Amount (₹, up to {{ refundableAmount(order) }})
+                      <input
+                        name="refund-amount-{{ order.id }}"
+                        type="number"
+                        min="1"
+                        [max]="refundableAmount(order)"
+                        step="1"
+                        [(ngModel)]="refundForm(order).amount"
+                        (ngModelChange)="refundForm(order).confirming = false"
+                      />
+                    </label>
+                    <label>
+                      Reason (shown in Razorpay)
+                      <input
+                        name="refund-reason-{{ order.id }}"
+                        type="text"
+                        maxlength="500"
+                        placeholder="Returned unopened, price adjustment…"
+                        [(ngModel)]="refundForm(order).reason"
+                      />
+                    </label>
+                    <button
+                      class="button"
+                      [class.danger]="refundForm(order).confirming"
+                      type="button"
+                      [disabled]="refundForm(order).busy"
+                      (click)="submitRefund(order)"
+                    >
+                      @if (refundForm(order).busy) {
+                        Sending to Razorpay…
+                      } @else if (refundForm(order).confirming) {
+                        Confirm refund of {{ refundForm(order).amount | currency: 'INR' : 'symbol' : '1.0-0' }}
+                      } @else {
+                        Refund via Razorpay
+                      }
+                    </button>
+                  </div>
+                  @if (refundForm(order).confirming && !refundForm(order).busy) {
+                    <p class="admin-note">This sends real money back to the customer's original payment method and cannot be undone. Click again to confirm.</p>
+                  }
+                }
+                @if (refundForm(order).message) {
+                  <p class="form-message">{{ refundForm(order).message }}</p>
+                }
+                @if (refundForm(order).error) {
+                  <p class="form-message error">{{ refundForm(order).error }}</p>
+                }
+                @if (refundForm(order).history; as history) {
+                  @if (history.length === 0) {
+                    <p class="admin-refund-empty">No refunds yet.</p>
+                  } @else {
+                    <ul class="admin-refund-list">
+                      @for (refund of history; track refund.id) {
+                        <li>
+                          <strong>{{ refund.amount | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+                          <span class="admin-refund-status" [attr.data-status]="refund.status">{{ refundStatusLabel(refund) }}</span>
+                          <small>
+                            {{ refund.createdAt | date: 'd MMM y, h:mm a' }}
+                            @if (refund.requestedBy) { · {{ refund.requestedBy }} }
+                            @if (refund.gatewayRefundId) { · {{ refund.gatewayRefundId }} }
+                          </small>
+                          @if (refund.reason) {
+                            <small>{{ refund.reason }}</small>
+                          }
+                          @if (refund.failureReason) {
+                            <small class="admin-refund-failure">{{ refund.failureReason }}</small>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              }
+            </div>
+          }
+          <div class="admin-fulfillment-form">
+            <label>
+              Invoice
+              <input
+                name="invoice-{{ order.id }}"
+                type="text"
+                [(ngModel)]="fulfillmentForm(order).invoiceNumber"
+              />
+            </label>
+            <label>
+              Tracking ID
+              <input
+                name="tracking-{{ order.id }}"
+                type="text"
+                [(ngModel)]="fulfillmentForm(order).trackingId"
+              />
+            </label>
+            <label>
+              Serial Numbers
+              <input
+                name="serials-{{ order.id }}"
+                type="text"
+                placeholder="Comma separated"
+                [(ngModel)]="fulfillmentForm(order).serialNumbers"
+              />
+            </label>
+            <label>
+              Assigned Staff
+              <input
+                name="staff-{{ order.id }}"
+                type="text"
+                [(ngModel)]="fulfillmentForm(order).assignedStaff"
+              />
+            </label>
+            <label>
+              Notes
+              <textarea
+                name="notes-{{ order.id }}"
+                rows="2"
+                [(ngModel)]="fulfillmentForm(order).fulfillmentNotes"
+              ></textarea>
+            </label>
+            <button class="button secondary" type="button" (click)="updateFulfillmentDetails(order)">
+              Save Fulfilment Details
+            </button>
+          </div>
+        </article>
+      } @empty {
+        @if (!loadingOrders && !ordersError) {
+          <div class="empty-state">
+            <h2>No orders yet</h2>
+            <p>Customer checkout requests will appear here.</p>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  @if (activeTab === 'services') {
+    <section class="admin-action-row">
+      <button class="button secondary" type="button" (click)="loadServiceRequests()">
+        Refresh Service Tickets
+      </button>
+    </section>
+
+    <section class="admin-table" aria-label="Service tickets">
+      @if (loadingServices) {
+        <p class="empty-state">Loading service tickets...</p>
+      }
+      @if (servicesError) {
+        <p class="form-message error">{{ servicesError }}</p>
+      }
+      @for (request of serviceRequests; track request.id) {
+        <article class="admin-record">
+          <div>
+            <span class="product-meta">Ticket #{{ request.id }}</span>
+            <h2>{{ request.customerName }}</h2>
+            <p>{{ request.customerEmail }}</p>
+            <p>{{ request.issueSummary }}</p>
+            <small>{{ request.productId || request.categoryId || 'General request' }}</small>
+          </div>
+          <label>
+            Status
+            <select [ngModel]="request.status" (ngModelChange)="updateServiceStatus(request, $event)">
+              @for (status of serviceStatuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+          </label>
+        </article>
+      } @empty {
+        @if (!loadingServices && !servicesError) {
+          <div class="empty-state">
+            <h2>No service tickets yet</h2>
+            <p>Customer service requests will appear here.</p>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  @if (auth.isAdmin() && activeTab === 'users') {
+    <section class="admin-action-row">
+      <button class="button secondary" type="button" (click)="loadUsers()">Refresh Users</button>
+    </section>
+
+    <section class="admin-table" aria-label="Users and roles">
+      <p class="empty-state compact">
+        Staff can manage orders and service tickets. Admins can also edit products and change roles.
+        Staff and admin access only works for accounts that sign in with Google.
+      </p>
+      @if (loadingUsers) {
+        <p class="empty-state">Loading users...</p>
+      }
+      @if (usersError) {
+        <p class="form-message error">{{ usersError }}</p>
+      }
+      @if (usersMessage) {
+        <p class="form-message">{{ usersMessage }}</p>
+      }
+      @for (user of users; track user.id + '-' + user.role) {
+        <article class="admin-record">
+          <div>
+            <span class="product-meta">User #{{ user.id }} · {{ user.provider }} login</span>
+            <h2>{{ user.name }}</h2>
+            <p>{{ user.email }}</p>
+            @if (user.checkoutProfile; as details) {
+              <mms-checkout-details-summary [details]="details" />
+            } @else {
+              <p>No saved checkout details.</p>
+            }
+          </div>
+          <label>
+            Role
+            <select [ngModel]="user.role" (ngModelChange)="updateUserRole(user, $event)">
+              @for (role of userRoles; track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+          </label>
+        </article>
+      } @empty {
+        @if (!loadingUsers && !usersError) {
+          <div class="empty-state">
+            <h2>No users yet</h2>
+            <p>Customers and staff appear here after they sign in.</p>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  @if (activeTab === 'seoGeo') {
+    <section class="seo-geo-panel" aria-label="SEO and GEO readiness">
+      <div class="seo-geo-intro">
+        <p class="eyebrow">Launch Readiness</p>
+        <h2>SEO and GEO setup</h2>
+        <p>
+          What the online store code already covers for search engines and AI answer engines, and what
+          still needs hosting or content work before launch.
+        </p>
+      </div>
+
+      <div class="seo-geo-grid">
+        @for (requirement of seoGeoRequirements; track requirement.area) {
+          <article class="seo-geo-card" [attr.data-status]="requirement.status">
+            <span>{{ requirement.status }}</span>
+            <h3>{{ requirement.area }}</h3>
+            <p>{{ requirement.codeDetail }}</p>
+            <small>{{ requirement.productionAction }}</small>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</main>

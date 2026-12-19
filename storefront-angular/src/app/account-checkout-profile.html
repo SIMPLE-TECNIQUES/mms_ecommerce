@@ -1,0 +1,30 @@
+<section class="account-section" aria-labelledby="checkout-profile-title">
+  <h2 id="checkout-profile-title">Saved checkout details</h2>
+  @if (loading()) {
+    <p role="status">Loading checkout details…</p>
+  } @else if (ready()) {
+    <p>Save a delivery or pickup contact and optional billing details to reuse at checkout.</p>
+    <form class="query-form" #profileForm="ngForm" (ngSubmit)="save(profileForm)">
+      <mms-checkout-fields [draft]="draft()" />
+      <button class="button primary" type="submit" [disabled]="saving()">
+        Save checkout details
+      </button>
+      @if (hasProfile()) {
+        <button
+          class="button secondary"
+          type="button"
+          [disabled]="saving()"
+          (click)="remove(profileForm)"
+        >
+          Remove saved details
+        </button>
+      }
+    </form>
+  }
+  @if (message()) {
+    <p class="form-message success" role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="form-message error" role="alert">{{ error() }}</p>
+  }
+</section>

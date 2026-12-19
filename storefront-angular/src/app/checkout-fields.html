@@ -1,0 +1,164 @@
+<fieldset>
+  <legend>Delivery details</legend>
+  <label>
+    How will you receive the order?
+    <select
+      name="checkoutMode"
+      required
+      [(ngModel)]="draft().mode"
+      (ngModelChange)="modeChange.emit()"
+    >
+      <option value="delivery">Deliver to an address in India</option>
+      <option value="pickup">Pick up at the store</option>
+    </select>
+  </label>
+  <div class="checkout-fields-grid">
+    <label>
+      Recipient name
+      <input
+        name="recipientName"
+        type="text"
+        autocomplete="shipping name"
+        maxlength="100"
+        required
+        [(ngModel)]="draft().recipientName"
+      />
+    </label>
+    <label>
+      Mobile number
+      <input
+        name="recipientPhone"
+        type="tel"
+        autocomplete="shipping tel"
+        [pattern]="mobilePattern"
+        placeholder="10 digits, with or without +91"
+        maxlength="24"
+        required
+        [(ngModel)]="draft().phone"
+      />
+    </label>
+  </div>
+  @if (draft().mode === 'delivery') {
+    <ng-container
+      *ngTemplateOutlet="
+        addressFields;
+        context: { $implicit: draft().address, section: 'shipping' }
+      "
+    />
+    <label>
+      Landmark (optional)
+      <input name="landmark" type="text" maxlength="120" [(ngModel)]="draft().landmark" />
+    </label>
+    <label>
+      Delivery instructions (optional)
+      <textarea
+        name="deliveryInstructions"
+        rows="2"
+        maxlength="300"
+        [(ngModel)]="draft().deliveryInstructions"
+      ></textarea>
+    </label>
+  }
+</fieldset>
+
+<fieldset>
+  <legend>Billing</legend>
+  <label class="checkout-checkbox">
+    <input name="includeBilling" type="checkbox" [(ngModel)]="draft().includeBilling" />
+    Add a separate billing address or request a GST invoice
+  </label>
+  @if (draft().includeBilling) {
+    <ng-container
+      *ngTemplateOutlet="
+        addressFields;
+        context: { $implicit: draft().billing.address, section: 'billing' }
+      "
+    />
+    <div class="checkout-fields-grid">
+      <label>
+        GSTIN (for business invoices)
+        <input
+          name="gstin"
+          type="text"
+          maxlength="15"
+          autocomplete="off"
+          [pattern]="gstinPattern"
+          [required]="!!draft().billing.businessName?.trim()"
+          [(ngModel)]="draft().billing.gstin"
+        />
+      </label>
+      <label>
+        Registered business name
+        <input
+          name="businessName"
+          type="text"
+          autocomplete="billing organization"
+          maxlength="150"
+          [required]="!!draft().billing.gstin?.trim()"
+          [(ngModel)]="draft().billing.businessName"
+        />
+      </label>
+    </div>
+  }
+</fieldset>
+
+<ng-template #addressFields let-address let-section="section">
+  <label>
+    House, flat or building and street
+    <input
+      [name]="section + 'Line1'"
+      type="text"
+      [autocomplete]="section + ' address-line1'"
+      maxlength="150"
+      required
+      [(ngModel)]="address.line1"
+    />
+  </label>
+  <label>
+    Area or locality (optional)
+    <input
+      [name]="section + 'Line2'"
+      type="text"
+      [autocomplete]="section + ' address-line2'"
+      maxlength="150"
+      [(ngModel)]="address.line2"
+    />
+  </label>
+  <div class="checkout-fields-grid">
+    <label>
+      City or town
+      <input
+        [name]="section + 'City'"
+        type="text"
+        [autocomplete]="section + ' address-level2'"
+        maxlength="80"
+        required
+        [(ngModel)]="address.city"
+      />
+    </label>
+    <label>
+      State or union territory
+      <input
+        [name]="section + 'State'"
+        type="text"
+        [autocomplete]="section + ' address-level1'"
+        maxlength="80"
+        required
+        [(ngModel)]="address.state"
+      />
+    </label>
+    <label>
+      PIN code
+      <input
+        [name]="section + 'Pin'"
+        type="text"
+        [autocomplete]="section + ' postal-code'"
+        inputmode="numeric"
+        pattern="[1-9][0-9]{5}"
+        maxlength="6"
+        required
+        [(ngModel)]="address.pinCode"
+      />
+    </label>
+  </div>
+</ng-template>

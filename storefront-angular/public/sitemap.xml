@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public, indexable routes only. /cart, /account and /admin are excluded (noindex). Update <lastmod> when page content changes.
+     Product pages (/products/{id}) and their photos are listed in /api/sitemap-products.xml, which the API builds from the live catalogue. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.vijayelectronicsonline.com/</loc>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.vijayelectronicsonline.com/services</loc>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>

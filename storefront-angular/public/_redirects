@@ -1,0 +1,5 @@
+# Netlify / Cloudflare Pages.
+# Prerendered pages (/, /services, /products/<id>) are real files (index.html in their folder) and
+# are served before this rule, as are robots.txt, sitemap.xml and llms.txt. Every other route
+# (/cart, /account, /admin, products added after the last build) gets the browser-rendered shell.
+/*    /index.csr.html   200

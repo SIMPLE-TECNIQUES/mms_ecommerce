@@ -1,0 +1,107 @@
+<main class="page-main product-page">
+  <div class="product-crumbs" role="navigation" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span aria-hidden="true">›</span>
+    @if (categoryLabel()) {
+      <span>{{ categoryLabel() }}</span>
+      <span aria-hidden="true">›</span>
+    }
+    <span>{{ product()?.name || 'Product' }}</span>
+  </div>
+
+  @if (product(); as product) {
+    <article class="product-detail">
+      <div class="product-visual">
+        <div class="product-detail-media">
+          @if (product.imageUrl && !imageFailed()) {
+            <img
+              [src]="product.imageUrl"
+              [alt]="product.name"
+              width="640"
+              height="480"
+              (error)="imageFailed.set(true)"
+            />
+          } @else {
+            <div class="product-media" [attr.data-icon]="product.icon" aria-hidden="true">
+              <span class="product-symbol"></span>
+            </div>
+          }
+          @if (product.badge) {
+            <span class="badge">{{ product.badge }}</span>
+          }
+        </div>
+        <mms-product-share [product]="product" />
+      </div>
+
+      <div class="product-detail-body">
+        <span class="product-meta">{{ categoryLabel() }} · {{ product.useCase }}</span>
+        <h1>{{ product.name }}</h1>
+        <p class="product-detail-lead">{{ product.description }}</p>
+
+        <div class="product-detail-buy">
+          <strong class="product-detail-price">
+            {{ product.price | currency: 'INR' : 'symbol' : '1.0-0' }}
+          </strong>
+          <span [class.out]="product.stock <= 0" class="product-detail-stock">
+            {{ product.stock > 0 ? product.stock + ' in stock' : 'Out of stock' }}
+          </span>
+          <mms-product-cart-control [product]="product" />
+          @if (store.isSelected(product)) {
+            <a class="button secondary" routerLink="/cart">Go to cart</a>
+          }
+        </div>
+        @if (store.cartSyncError(); as message) {
+          <p class="form-message error" role="status">{{ message }}</p>
+        }
+
+        @if (product.specs.length) {
+          <h2>Highlights</h2>
+          <ul class="spec-list">
+            @for (spec of product.specs; track spec) {
+              <li>{{ spec }}</li>
+            }
+          </ul>
+        }
+
+        @if (product.services.length) {
+          <h2>Included setup and support</h2>
+          <ul class="product-detail-services">
+            @for (service of product.services; track service) {
+              <li>{{ service }}</li>
+            }
+          </ul>
+        }
+
+        @if (serviceGroup(); as group) {
+          <p class="product-detail-help">
+            Need help later? {{ group.summary }}
+            <a routerLink="/services">Book {{ group.title.toLowerCase() }}</a>
+          </p>
+        }
+      </div>
+    </article>
+
+    @if (related().length) {
+      <section class="product-related" aria-labelledby="related-title">
+        <h2 id="related-title">More {{ categoryLabel().toLowerCase() }} options</h2>
+        <div class="product-related-grid">
+          @for (item of related(); track item.id) {
+            <a class="product-related-card" [routerLink]="['/products', item.id]">
+              <span class="product-meta">{{ item.useCase }}</span>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  } @else if (loading()) {
+    <div class="empty-state"><p>Loading product…</p></div>
+  } @else if (notFound()) {
+    <div class="empty-state">
+      <h1>Product not found</h1>
+      <p>This product is no longer available.</p>
+      <a class="button primary" routerLink="/">Browse products</a>
+    </div>
+  }
+</main>

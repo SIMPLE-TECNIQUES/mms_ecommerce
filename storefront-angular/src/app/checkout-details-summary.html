@@ -1,0 +1,23 @@
+<details>
+  <summary>
+    {{
+      details().mode === 'pickup' ? 'Pickup and billing details' : 'Delivery and billing details'
+    }}
+  </summary>
+  <p>{{ details().recipientName }} · {{ details().phone }}</p>
+  @if (details().address; as address) {
+    <p>{{ formatAddress(address) }}</p>
+  }
+  @if (details().landmark) {
+    <p>Landmark {{ details().landmark }}</p>
+  }
+  @if (details().deliveryInstructions) {
+    <p>Delivery instructions {{ details().deliveryInstructions }}</p>
+  }
+  @if (details().billing; as billing) {
+    <p><strong>Billing address</strong> {{ formatAddress(billing.address) }}</p>
+    @if (billing.gstin) {
+      <p>{{ billing.businessName }} · GSTIN {{ billing.gstin }}</p>
+    }
+  }
+</details>

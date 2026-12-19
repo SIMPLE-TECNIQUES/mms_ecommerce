@@ -1,0 +1,159 @@
+<main class="page-main">
+  <section class="cart-preview cart-page" aria-labelledby="cart-title">
+    <div>
+      <p class="eyebrow">Cart preview</p>
+      <h1 id="cart-title">Selected products</h1>
+      <p>
+        Review selected products and create an order request. The backend records the payment
+        method, reserves available inventory, and sends the order into fulfilment.
+      </p>
+      <a class="button secondary" routerLink="/">Continue shopping</a>
+    </div>
+    <div class="cart-box">
+      <strong>
+        {{ store.cartCount() }}
+        {{ store.cartCount() === 1 ? 'item' : 'items' }} selected
+      </strong>
+      <span>{{ store.cartTotal() | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+    </div>
+  </section>
+
+  <section class="cart-items" aria-label="Cart items">
+    @if (store.cartSyncError(); as message) {
+      <p class="form-message error" role="status">{{ message }}</p>
+    }
+    @for (product of store.selectedProducts(); track product.id) {
+      <article class="cart-item">
+        <div>
+          <span class="product-meta">{{ product.useCase }}</span>
+          <h2>
+            <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
+          </h2>
+          <p>{{ product.description }}</p>
+          <small>{{ product.stock > 0 ? product.stock + ' in stock' : 'Out of stock' }}</small>
+          <small>Quantity {{ store.cartQuantity(product.id) }}</small>
+        </div>
+        <strong>{{
+          product.price * store.cartQuantity(product.id) | currency: 'INR' : 'symbol' : '1.0-0'
+        }}</strong>
+        <button
+          class="add-button"
+          type="button"
+          [disabled]="store.cartBusy()"
+          (click)="store.setCartQuantity(product, 0)"
+        >
+          Remove
+        </button>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <h2>No products selected</h2>
+        <p>Add products from the home page to preview cart behavior.</p>
+      </div>
+    }
+  </section>
+
+  <form
+    class="query-form checkout-form"
+    #checkoutForm="ngForm"
+    (ngSubmit)="placeOrder(checkoutForm)"
+  >
+    <h2>Checkout Request</h2>
+    @if (auth.user()?.provider === 'google') {
+      <p>Order email {{ auth.user()?.email }}</p>
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="loadingProfile() || submitting()"
+        (click)="useSavedDetails(checkoutForm)"
+      >
+        {{ loadingProfile() ? 'Loading…' : 'Use saved checkout details' }}
+      </button>
+    } @else {
+      <label>
+        Email for order updates
+        <input
+          name="customerEmail"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          email
+          required
+          [(ngModel)]="customerEmail"
+        />
+      </label>
+    }
+    <mms-checkout-fields [draft]="delivery()" (modeChange)="resetFulfillmentPayment()" />
+    <label>
+      Payment Method
+      <select name="paymentMethod" required [(ngModel)]="paymentMethod">
+        @if (store.paymentConfig().razorpay.enabled) {
+          <option value="razorpay">Pay online now (UPI, cards, netbanking)</option>
+        }
+        <option value="pay_later">Pay after confirmation</option>
+        <option value="upi">UPI on confirmation</option>
+        @if (delivery().mode === 'pickup') {
+          <option value="card_terminal">Card terminal in store</option>
+        } @else if (store.paymentConfig().payOnDelivery) {
+          <option value="cash_on_delivery">Pay on delivery</option>
+        }
+      </select>
+    </label>
+    @if (paymentMethod === 'razorpay' && store.paymentConfig().razorpay.testMode) {
+      <p class="form-message">Razorpay is in test mode: no real money is charged.</p>
+    }
+    <section aria-label="Review order">
+      <h3>Review order</h3>
+      <p>
+        {{ store.cartCount() }} {{ store.cartCount() === 1 ? 'item' : 'items' }} ·
+        {{ delivery().mode === 'delivery' ? 'Delivery' : 'Store pickup' }}
+      </p>
+      @if (delivery().mode === 'delivery') {
+        <p>Delivery charges {{ 0 | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+      }
+      <p>
+        <strong>Total {{ store.cartTotal() | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+      </p>
+    </section>
+    <button
+      class="button primary"
+      type="submit"
+      [disabled]="submitting() || store.cartBusy() || loadingProfile()"
+    >
+      {{
+        submitting()
+          ? 'Submitting...'
+          : paymentMethod === 'razorpay'
+            ? 'Place Order and Pay'
+            : 'Place Order'
+      }}
+    </button>
+    @if (orderMessage()) {
+      <p class="form-message success">{{ orderMessage() }}</p>
+    }
+    @if (unpaidOrder(); as order) {
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="submitting()"
+        (click)="retryPayment()"
+      >
+        Pay now for order #{{ order.id }} ({{
+          order.totalAmount | currency: 'INR' : 'symbol' : '1.0-0'
+        }})
+      </button>
+    }
+    @if (pendingVerification()) {
+      <button class="button secondary" type="button" [disabled]="submitting()" (click)="checkPayment()">Check payment status</button>
+    }
+    @if (orderError()) {
+      <p class="form-message error" role="alert">{{ orderError() }}</p>
+    }
+    @if (auth.user()?.provider === 'google') {
+      <p class="form-note">
+        Signed in as {{ auth.user()?.email }} — this order will appear in
+        <a routerLink="/account">My orders</a>.
+      </p>
+    }
+  </form>
+</main>

@@ -1,0 +1,166 @@
+<section class="admin-overview-panel admin-inventory-report" aria-label="Monthly sales and stock">
+  <div class="admin-report-toolbar">
+    <h2>Monthly sales and stock</h2>
+    <label>
+      Month
+      <input
+        #monthInput
+        type="month"
+        required
+        [value]="month()"
+        [max]="currentMonth"
+        (change)="load(monthInput.value)"
+      />
+    </label>
+  </div>
+  <div class="admin-tabs admin-report-tabs" aria-label="Report sections">
+    <button
+      type="button"
+      [class.active]="section() === 'sales'"
+      [attr.aria-pressed]="section() === 'sales'"
+      (click)="sectionChange.emit('sales')"
+    >
+      Sales records
+    </button>
+    <button
+      type="button"
+      [class.active]="section() === 'stock'"
+      [attr.aria-pressed]="section() === 'stock'"
+      (click)="sectionChange.emit('stock')"
+    >
+      Stock records
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p role="status">Loading monthly records…</p>
+  } @else if (error()) {
+    <p class="form-message error" role="alert">{{ error() }}</p>
+    <button type="button" class="button secondary" (click)="load(month())">Retry</button>
+  } @else if (report(); as data) {
+    @if (section() === 'sales') {
+      <p>
+        Grouped by order date in India Standard Time. Includes paid, refunded, and completed orders.
+        Amounts are before refunds.
+      </p>
+      @if (data.sales.length) {
+        <div
+          class="admin-report-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Product sales totals"
+        >
+          <table class="admin-report-table">
+            <caption>
+              Sales by product
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Product ID</th>
+                <th scope="col">Units ordered</th>
+                <th scope="col">Gross sales</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (total of saleTotals(); track total.id) {
+                <tr>
+                  <td>{{ total.name }}</td>
+                  <td>{{ total.id }}</td>
+                  <td>{{ total.quantity }}</td>
+                  <td>{{ total.gross | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="admin-report-scroll" tabindex="0" role="region" aria-label="Order line details">
+          <table class="admin-report-table">
+            <caption>
+              Order lines
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Order date</th>
+                <th scope="col">Order / Invoice</th>
+                <th scope="col">Product</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Unit price</th>
+                <th scope="col">Line total</th>
+                <th scope="col">Payment</th>
+                <th scope="col">Fulfilment</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of data.sales; track line.id) {
+                <tr>
+                  <td>{{ line.orderedAt | date: 'd MMM y, h:mm a' : '+0530' }}</td>
+                  <td>
+                    #{{ line.orderId }}
+                    @if (line.invoiceNumber) {
+                      <small>{{ line.invoiceNumber }}</small>
+                    }
+                  </td>
+                  <td>
+                    {{ line.productName }} <small>{{ line.productId }}</small>
+                  </td>
+                  <td>{{ line.quantity }}</td>
+                  <td>{{ line.unitPrice | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+                  <td>
+                    {{ line.unitPrice * line.quantity | currency: 'INR' : 'symbol' : '1.0-0' }}
+                  </td>
+                  <td>{{ line.paymentStatus.replaceAll('_', ' ') }}</td>
+                  <td>{{ line.fulfillmentStatus }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state compact">No sales records for this month.</p>
+      }
+    } @else {
+      <p>
+        {{
+          month() === currentMonth
+            ? 'Stock currently available to sell.'
+            : 'Stock available to sell at the end of the selected month.'
+        }}
+      </p>
+      @if (data.recordedSince) {
+        <p>Stock history starts {{ data.recordedSince | date: 'd MMM y' : '+0530' }}.</p>
+      }
+      @if (data.stock.length) {
+        <div class="admin-report-scroll" tabindex="0" role="region" aria-label="Stock by product">
+          <table class="admin-report-table">
+            <caption>
+              Stock by product
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Product ID</th>
+                <th scope="col">Category</th>
+                <th scope="col">Unit price</th>
+                <th scope="col">Available units</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of data.stock; track entry.productId) {
+                <tr>
+                  <td>{{ entry.productName }}</td>
+                  <td>{{ entry.productId }}</td>
+                  <td>{{ categoryLabels().get(entry.category) || entry.category }}</td>
+                  <td>{{ entry.unitPrice | currency: 'INR' : 'symbol' : '1.0-0' }}</td>
+                  <td>{{ entry.available }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state compact">No stock records for this month.</p>
+      }
+    }
+  }
+</section>

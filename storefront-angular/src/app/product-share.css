@@ -1,0 +1,123 @@
+:host {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  color: #141922;
+}
+button,
+a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  padding: 0 12px;
+  text-decoration: none;
+}
+button:hover,
+a:hover,
+.trigger[aria-expanded='true'] {
+  color: var(--blue);
+  background: #eff6ff;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -3px;
+}
+svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.brand {
+  stroke: none;
+}
+.trigger {
+  width: 42px;
+  height: 42px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 1px 6px #172c4933;
+  border: 1px solid #d7dde6;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(194px, 72vw);
+  border: 1px solid #c5cbd2;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 6px 20px #14253a24;
+  font-size: 16px;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: solid #c5cbd2;
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.panel > a,
+.instagram,
+.copy {
+  width: 100%;
+  min-height: 46px;
+  border-bottom: 1px solid #dee2e7;
+}
+.panel a:first-child {
+  width: calc(100% - 40px);
+  border-top-left-radius: 10px;
+}
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 46px;
+  padding: 9px;
+  border-radius: 0 10px 0 0;
+  border-bottom: 1px solid #dee2e7;
+}
+.copy {
+  border: 0;
+  border-radius: 0 0 10px 10px;
+}
+label {
+  display: block;
+  padding: 10px;
+  font-size: 13px;
+}
+input {
+  width: 100%;
+}
+
+.instructions {
+  background: #f0f7fa;
+  padding: 10px 12px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  border-bottom: 1px solid #dee2e7;
+}
+.instructions a {
+  background: transparent;
+  color: var(--blue);
+  font-weight: 700;
+  padding: 10px 0;
+}

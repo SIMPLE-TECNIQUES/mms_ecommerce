@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tamil Nadu Electronics Commerce</title>
+    <meta
+      name="description"
+      content="Ecommerce display prototype for a Tamil Nadu electronics commerce and services platform."
+    />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M15 19h34v22H15z' fill='%23f8fafc'/%3E%3Cpath d='M22 47h20' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='22' r='6' fill='%23f97316'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Tamil Nadu Electronics home">
+        <span class="brand-mark">TN</span>
+        <span>
+          <strong>TN Electronics</strong>
+          <small>Commerce and Services</small>
+        </span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#categories">Categories</a>
+        <a href="#products">Products</a>
+        <a href="#services">Services</a>
+        <a href="#cart">Cart</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Chennai-first electronics storefront</p>
+          <h1 id="hero-title">Buy the right device with verified local support.</h1>
+          <p>
+            Browse cameras, laptops, PCs, printers, components, and accessories with
+            compatibility prompts, service add-ons, and Tamil Nadu delivery context.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#products">Browse products</a>
+            <a class="button secondary" href="#services">View services</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Featured commerce summary">
+          <img
+            src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=80"
+            alt="Laptop workspace with electronics accessories"
+          />
+          <div class="stock-strip">
+            <span><strong>6</strong> pilot categories</span>
+            <span><strong>24h</strong> service updates</span>
+            <span><strong>Chennai</strong> launch zone</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust-row" aria-label="Store promises">
+        <article>
+          <strong>Verified commerce</strong>
+          <span>Structured specs, warranty, and compatible add-ons before checkout.</span>
+        </article>
+        <article>
+          <strong>Service-led buying</strong>
+          <span>Setup, upgrades, repairs, AMC, and expert help attached to products.</span>
+        </article>
+        <article>
+          <strong>Local confidence</strong>
+          <span>Pin-code aware delivery and service messaging for Tamil Nadu rollout.</span>
+        </article>
+      </section>
+
+      <section id="categories" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Commerce display</p>
+          <h2>Shop by customer need</h2>
+        </div>
+        <div class="category-grid">
+          <button class="category-card active" data-category="all">
+            <span>All</span>
+            <strong>Complete catalogue</strong>
+          </button>
+          <button class="category-card" data-category="laptops">
+            <span>Laptops</span>
+            <strong>Student, business, gaming</strong>
+          </button>
+          <button class="category-card" data-category="cameras">
+            <span>Cameras</span>
+            <strong>Creator kits and CCTV</strong>
+          </button>
+          <button class="category-card" data-category="pcs">
+            <span>PCs</span>
+            <strong>Custom builds and workstations</strong>
+          </button>
+          <button class="category-card" data-category="printers">
+            <span>Printers</span>
+            <strong>Home, office, consumables</strong>
+          </button>
+          <button class="category-card" data-category="accessories">
+            <span>Accessories</span>
+            <strong>Storage, cables, UPS, audio</strong>
+          </button>
+        </div>
+      </section>
+
+      <section id="products" class="catalog-shell">
+        <aside class="filters" aria-label="Product filters">
+          <div>
+            <p class="eyebrow">Filters</p>
+            <h2>Find a fit</h2>
+          </div>
+          <label>
+            Search
+            <input id="searchInput" type="search" placeholder="Model, use case, service..." />
+          </label>
+          <label>
+            Budget
+            <select id="budgetSelect">
+              <option value="all">All budgets</option>
+              <option value="under50000">Under ₹50,000</option>
+              <option value="50000to100000">₹50,000 to ₹1,00,000</option>
+              <option value="above100000">Above ₹1,00,000</option>
+            </select>
+          </label>
+          <label class="checkbox-row">
+            <input id="serviceToggle" type="checkbox" />
+            Show only products with launch services
+          </label>
+          <div class="filter-note">
+            Inventory is planned for the next phase. This prototype focuses on ecommerce
+            presentation, compatibility confidence, and service attach.
+          </div>
+        </aside>
+
+        <div class="catalog-content">
+          <div class="catalog-toolbar">
+            <div>
+              <p class="eyebrow">Product display</p>
+              <h2 id="resultTitle">Featured products</h2>
+            </div>
+            <span id="resultCount" class="result-count">0 items</span>
+          </div>
+          <div id="productGrid" class="product-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="services" class="section service-section">
+        <div class="section-heading">
+          <p class="eyebrow">Attach revenue</p>
+          <h2>Services visible before checkout</h2>
+        </div>
+        <div class="service-grid">
+          <article>
+            <span class="service-icon">01</span>
+            <h3>Setup and migration</h3>
+            <p>OS update, licensed software setup, data migration, printer driver setup, and device onboarding.</p>
+          </article>
+          <article>
+            <span class="service-icon">02</span>
+            <h3>Compatibility validation</h3>
+            <p>Human review for docks, RAM, SSDs, camera lenses, printer consumables, power supplies, and UPS sizing.</p>
+          </article>
+          <article>
+            <span class="service-icon">03</span>
+            <h3>Repair and AMC</h3>
+            <p>Diagnosis, quotations, parts reservation, repair milestones, service warranty, and preventive maintenance.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="cart" class="cart-preview" aria-labelledby="cart-title">
+        <div>
+          <p class="eyebrow">Cart preview</p>
+          <h2 id="cart-title">Display flow only</h2>
+          <p>
+            Add items to preview ecommerce behavior. Checkout, payment, inventory reservation,
+            serial number tracking, and fulfilment will be implemented after display approval.
+          </p>
+        </div>
+        <div class="cart-box">
+          <strong id="cartCount">0 items selected</strong>
+          <span id="cartTotal">₹0</span>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

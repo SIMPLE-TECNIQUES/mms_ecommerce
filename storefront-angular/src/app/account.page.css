@@ -1,0 +1,99 @@
+.account-head h1 {
+  margin: 4px 0 6px;
+}
+
+.account-sub {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.account-panel {
+  max-width: 680px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  line-height: 1.55;
+}
+
+.account-panel h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.account-section {
+  margin-top: 22px;
+}
+
+.account-section h2 {
+  font-size: 18px;
+}
+
+.account-card {
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.account-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.account-card-head span {
+  color: var(--muted);
+}
+
+.account-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff4dc;
+  color: #8a5300 !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.account-pill.good {
+  background: #e3f4ee;
+  color: var(--green) !important;
+}
+
+.account-pill.muted {
+  background: var(--soft);
+  color: var(--muted) !important;
+}
+
+.account-card ul {
+  margin: 12px 0;
+  padding-left: 18px;
+  line-height: 1.7;
+}
+
+.account-card ul a,
+.account-empty a {
+  color: var(--blue);
+}
+
+.account-card p {
+  margin: 10px 0 0;
+}
+
+.account-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.account-card-foot small {
+  color: var(--muted);
+}
+
+.account-empty {
+  color: var(--muted);
+}
